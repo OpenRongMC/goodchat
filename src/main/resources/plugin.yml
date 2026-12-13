@@ -1,0 +1,213 @@
+name: GoodChat
+version: '1.1.11'
+main: dev.rong.goodchat.GoodChatPlugin
+api-version: '1.20'
+folia-supported: true
+authors: ['爱玩电脑的小融融 (ycrrongos)']
+description: 多频道聊天。支持 Minecraft 1.20–26.3；1.21.8+ Dialog / 箱子。
+softdepend: [PlaceholderAPI, LuckPerms, Vault]
+commands:
+  titlecoin:
+    description: 查询和管理称号币
+    aliases: [称号币]
+    usage: /titlecoin [balance|give|take|set]
+  titleshop:
+    description: 打开称号商店，可指定类型
+    aliases: [称号商店]
+    usage: /titleshop [类型]
+    permission: goodchat.title.shop
+  goodchat:
+    description: GoodChat 主命令
+    aliases: [gchat, gc]
+    usage: /gchat [channel|nick|history|report|shout|spy|help]
+  channel:
+    description: 切换/收听/多发/加入私密频道
+    aliases: [ch]
+    usage: /channel <id|listen|speak|join>
+  shout:
+    description: 大喇叭（可选 /title 屏幕显示）
+    aliases: [喇叭]
+    usage: /shout <类型> [--title|--subtitle|--actionbar|--display=模式] <消息>
+  msg:
+    description: 私聊
+    aliases: [tell, whisper, w]
+    usage: /msg <玩家> <消息>
+  friend:
+    description: 好友申请和管理
+    aliases: [friends, 好友]
+    usage: /friend add|accept|deny|remove|list [玩家]
+    permission: goodchat.friend
+  mail:
+    description: 好友消息盒子；管理/控制台可向指定玩家投递
+    aliases: [inbox, 信箱]
+    usage: /mail inbox|read <编号>|send <玩家> <消息>
+    permission: goodchat.mail
+  gquick:
+    description: 发送配置的快捷短语
+    aliases: [快捷发送]
+    usage: /gquick <短语ID> [目标玩家]
+  r:
+    description: 回复私聊
+    aliases: [reply]
+    usage: /r <消息>
+permissions:
+  goodchat.title.coin.admin:
+    default: op
+  goodchat.title.shop:
+    default: true
+  goodchat.use:
+    default: true
+  goodchat.friend:
+    default: true
+  goodchat.mail:
+    default: true
+  goodchat.mail.staff:
+    default: op
+  goodchat.admin:
+    default: op
+    children:
+      goodchat.use: true
+      goodchat.mode.complex: true
+      goodchat.bypass.filter: true
+      goodchat.bypass.spam: true
+      goodchat.pm.spy: true
+      goodchat.reload: true
+      goodchat.filter: true
+      goodchat.bridge: true
+      goodchat.announce: true
+      goodchat.broadcast: true
+      goodchat.welcome: true
+      goodchat.schedule: true
+      goodchat.mod.spy: true
+      goodchat.mod.chatban: true
+      goodchat.mod.channelban: true
+      goodchat.channel.create: true
+      goodchat.channel.delete: true
+      goodchat.channel.cross: true
+      goodchat.title.create: true
+      goodchat.title.rule: true
+      goodchat.title.grant: true
+      goodchat.profile.inspect: true
+      goodchat.chat.minimessage: true
+      goodchat.mod.channelhear: true
+      goodchat.menu.welcome: true
+      goodchat.menu.schedule: true
+      goodchat.menu.filter: true
+      goodchat.report.list: true
+  goodchat.mode.complex:
+    default: op
+  goodchat.mention:
+    default: true
+  goodchat.item:
+    default: true
+  goodchat.nick:
+    default: true
+  goodchat.bypass.filter:
+    default: op
+  goodchat.bypass.spam:
+    default: op
+  goodchat.pm.spy:
+    default: op
+  goodchat.reload:
+    description: /gchat reload
+    default: op
+  goodchat.filter:
+    description: 违禁词管理
+    default: op
+  goodchat.bridge:
+    description: 查看/管理跨服桥状态
+    default: op
+  goodchat.announce:
+    description: 频道公告
+    default: op
+  goodchat.broadcast:
+    description: 手动广播
+    default: op
+  goodchat.welcome:
+    description: 编辑欢迎文本
+    default: op
+  goodchat.schedule:
+    description: 编辑定时消息
+    default: op
+  goodchat.mod.spy:
+    description: 私密频道强看
+    default: op
+  goodchat.mod.chatban:
+    description: 聊天封禁
+    default: op
+  goodchat.mod.channelban:
+    description: 频道封禁
+    default: op
+  goodchat.title.grant:
+    default: op
+  goodchat.profile.inspect:
+    default: op
+  goodchat.chat.minimessage:
+    description: 允许聊天内容使用 MiniMessage 标签（仍需配置开启）
+    default: false
+  goodchat.mod.channelhear:
+    default: op
+  goodchat.group.staff:
+    default: op
+  goodchat.channel.force:
+    default: op
+  goodchat.channel.global:
+    default: true
+  goodchat.channel.trade:
+    default: true
+  goodchat.channel.staff:
+    default: op
+  goodchat.channel.create:
+    description: 创建自定义频道（创建者为频道主）
+    default: op
+  goodchat.channel.delete:
+    description: 删除/禁用非强制频道
+    default: op
+  goodchat.channel.cross:
+    description: 创建或切换跨服频道
+    default: op
+  goodchat.shout.server:
+    default: true
+  goodchat.shout.network:
+    default: op
+  goodchat.title.create:
+    description: 创建自定义头衔
+    default: op
+  goodchat.title.rule:
+    description: 设置头衔获取条件（界面/箱子）
+    default: op
+  goodchat.title.vip:
+    default: false
+  goodchat.menu.channels:
+    description: 主菜单-频道
+    default: true
+  goodchat.menu.titles:
+    description: 主菜单-头衔（装备；创建另需 title.create）
+    default: true
+  goodchat.menu.shout:
+    description: 主菜单-大喇叭
+    default: true
+  goodchat.menu.mute:
+    description: 主菜单-屏蔽
+    default: true
+  goodchat.menu.nick:
+    description: 主菜单-改昵称
+    default: true
+  goodchat.menu.history:
+    description: 主菜单-聊天记录
+    default: true
+  goodchat.menu.report:
+    description: 主菜单-举报入口
+    default: true
+  goodchat.menu.welcome:
+    description: 主菜单-欢迎文本
+    default: op
+  goodchat.menu.schedule:
+    description: 主菜单-定时消息
+    default: op
+  goodchat.menu.filter:
+    description: 主菜单-违禁词
+    default: op
+  goodchat.report.list:
+    description: /gchat report list 查看举报记录
+    default: op

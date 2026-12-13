@@ -1,0 +1,548 @@
+# GoodChat 1.1.3 — 作者: 爱玩电脑的小融融 (ycrrongos)
+# 启动时自动补全配置，旧版 global 强制收听迁移到 force。
+config-version: 9
+language: zh_CN
+server-id: lobby
+
+# 强制收听，force 始终强制。global 可以关闭收听及发言。
+channels-forced:
+  - force
+
+title-cards:
+  item:
+    material: PAPER
+    name: "<gold>头衔卡 <white>%title%"
+    permanent: "永久"
+    lore:
+      - "<gray>有效期: %duration%"
+      - "<yellow>右键使用"
+  acquire-message:
+    type: msg # msg / bar / title
+    text: "<green>已获得头衔 <yellow>%title%"
+  # /gchat title card <玩家> random:default <天数> 可从此列表随机生成。
+  random:
+    default: []
+
+title-count-rewards:
+  enabled: false
+  rewards:
+    # collector: { count: 5, title: collector }
+
+title-buffs:
+  enabled: false
+  refresh-ticks: 20
+  duration-ticks: 80
+  titles:
+    # vip:
+    #   effects: ["SPEED:1", "NIGHT_VISION:1"]
+
+title-particles:
+  enabled: false
+  # 多个佩戴称号的效果会叠加；粒子只发送给佩戴者本人。
+  # 每秒每玩家最多发出此数量；单条效果最多 20 个，每称号最多 16 条。
+  max-particles-per-player-pulse: 40
+  titles: {}
+  # 例如：
+  #   vip:
+  #     effects:
+  #       - { particle: HAPPY_VILLAGER, count: 2, interval-ticks: 20, offset: 0.25, height: 1.0 }
+  #       - { particle: END_ROD, count: 1, interval-ticks: 40, offset: 0.1, height: 1.8 }
+
+backup:
+  enabled: false
+  interval-minutes: 1440
+  keep: 7
+  mysqldump: mysqldump
+
+title-shop:
+  enabled: false
+  ui:
+    title: "<gold>称号商店 <gray>%type%"
+    all-types: "全部"
+    previous: "<yellow>上一页"
+    next: "<yellow>下一页"
+    close: "<red>关闭"
+    default-lore:
+      - "<gray>类型: <white>%type%"
+      - "<gray>价格: <gold>%price%"
+      - "<green>点击购买"
+  purchase-message: "<green>你获得了头衔 <yellow>%title%"
+  # 商品 ID 可自定义；type 决定 /titleshop <类型> 的分类。
+  # 每个商品的 payment.type 选 vault、item 或 title_coin；每件商品仅用一种费用。
+  # vault-price 是该商品的金币价格；物品费用用 payment.item.material/amount；称号币用 payment.title-coins。
+  # starts-at / ends-at 可用毫秒时间戳或 ISO 日期时间，例如 2026-12-01T00:00:00。
+  # 留空表示不限制；hide-owned 仅对已购买的玩家隐藏。
+  listings: {}
+  # 例如：
+  #   vip_week:
+  #     type: vip
+  #     title: vip
+  #     display: "<gold>VIP 称号"
+  #     material: NAME_TAG
+  #     lore: ["<gray>截止: %end%", "<gold>费用: %price%", "<green>点击购买"]
+  #     vault-price: 100
+  #     payment:
+  #       type: vault
+  #       title-coins: 100
+  #       item: { material: DIAMOND, amount: 3 } # type=item 时启用；可加 custom-model-data
+  #     starts-at: ""
+  #     ends-at: ""
+  #     hide-owned: true
+  #     permission: ""
+
+storage:
+  # 称号卡有效期存入同一数据库。
+  # SQLite 和 MySQL 数据随自动备份一起保存。
+  type: sqlite
+  sqlite-file: goodchat.db
+  table-prefix: goodchat_
+  mysql:
+    host: 127.0.0.1
+    port: 3306
+    database: goodchat
+    user: root
+    password: ""
+
+format:
+  # 玩家发出的聊天内容是否解析 MiniMessage。关闭时标签按普通文本显示。
+  chat-minimessage: false
+  # %group% 是组显示名，%group_id% 是组 ID。%nickname% 按 nickname.contexts.chat 选择。
+  # %original_name% 始终是账号原名，可用在聊天、@ 提醒和大喇叭模板。
+  prefix: "<gray>[</gray>%channel%<gray>]</gray> %group% %title%"
+  name: "<white>%nickname%"
+  message: "<gray>: <white>%message%"
+  hover:
+    prefix: "<gray>频道: <white>%channel%\n%title_hover%"
+    name: "<white>%player%\n<gray>昵称: %nickname%\n<gray>UUID: %uuid%"
+    message: "<gray>服务器: <white>%server%"
+
+# 进出服广播（MiniMessage；空=不改原版消息）
+join-leave:
+  enabled: true
+  join: "<gray>[+] <white>%nickname%"
+  quit: "<gray>[-] <dark_gray>%nickname%"
+  # 已佩戴头衔命中时覆盖普通 join；支持 %player% %nickname% %title% 等变量。
+  # 留空则仍用上面的普通入服消息。
+  title-join:
+    vip: "<gold>[VIP] <white>%nickname% <yellow>加入了服务器！"
+
+# 好友消息盒子；聊天提示超过此长度时显示「... [展开]」
+mail:
+  preview-chars: 60
+
+# 进服欢迎文本（只发给本人；可多行；支持 %player% %nickname% %server% 与 PAPI）
+# fixed: true = 仅配置文件，OP 不能用命令/UI 改；false = OP 可改并写入 runtime.yml
+welcome:
+  enabled: true
+  fixed: false
+  delay-ticks: 20
+  lines:
+    - "<gold>欢迎回来, <white>%nickname%<gold>！"
+    - "<gray>主频道用 <white>/channel <gray>· 私聊 <white>/msg <gray>· 打开界面 <white>/gchat"
+
+# 定时消息 / 轮播提示（MiniMessage + PAPI；%player% %nickname% %server% %online%）
+# fixed: true = 锁定配置；false = OP 可用 /gchat schedule 增删
+# display: chat(默认) | title | subtitle | actionbar | chat_title | all 等，决定是否用原版 /title 屏幕显示
+scheduled-messages:
+  enabled: true
+  fixed: false
+  log-console: false
+  # 管理手动广播前缀：/gchat broadcast [频道] <内容>
+  manual-prefix: "<gold>[公告] </gold>"
+  # 单条任务（可多条并行）
+  messages:
+    - id: tip-gchat
+      interval-seconds: 300
+      delay-seconds: 60
+      channel: ""          # 空=全服；填频道 id 则只发给收听该频道的人
+      permission: ""       # 空=所有人
+      random: false
+      display: chat
+      prefix: "<aqua>[提示] </aqua>"
+      lines:
+        - "<white>输入 <yellow>/gchat <white>打开聊天与频道界面"
+        - "<white>私聊 <yellow>/msg <玩家> <white>· 回复 <yellow>/r"
+  # 轮播组：同一间隔下多条轮流/随机
+  groups:
+    tips:
+      interval-seconds: 180
+      delay-seconds: 90
+      mode: round-robin    # round-robin | random
+      channel: ""
+      permission: ""
+      prefix: "<dark_aqua>[小贴士] </dark_aqua>"
+      messages:
+        - "<gray>多频道发言: <white>/channel speak <id> on"
+        - "<gray>屏蔽烦人玩家: <white>/gchat <gray>→ 屏蔽列表"
+        - "<gray>大喇叭: <white>/shout"
+
+# force 必须收听，默认仅 OP 可发；global 默认收听，可自行关闭。
+channels:
+  force:
+    display: "<red>强制频道"
+    permission: goodchat.channel.force
+    listen-default: false
+    cross-server: false
+    private: false
+  global:
+    display: "<green>全局"
+    permission: goodchat.channel.global
+    listen-default: true
+    cross-server: true
+    private: false
+    password: ""
+  trade:
+    display: "<gold>交易"
+    permission: goodchat.channel.trade
+    listen-default: false
+    cross-server: false
+    private: false
+  staff:
+    display: "<red>管理"
+    permission: goodchat.channel.staff
+    listen-default: false
+    cross-server: true
+    private: true
+    password: ""
+
+megaphones:
+  server:
+    display: "<yellow>本服喇叭"
+    permission: goodchat.shout.server
+    cooldown: 60
+    cost: 0
+    cross-server: false
+    format: "<gold><bold>[喇叭]</bold></gold> <white>%player%<gray>: <yellow>%message%"
+  network:
+    display: "<light_purple>全网喇叭"
+    permission: goodchat.shout.network
+    cooldown: 300
+    cost: 100
+    cross-server: true
+    format: "<light_purple><bold>[全网]</bold></light_purple> <gray>[%server%]</gray> <white>%player%<gray>: <aqua>%message%"
+
+# Vault 经济（softDepend；未装则 cost 忽略）
+economy:
+  enabled: false
+  currency-name: "金币"
+
+filter:
+  # true 时控制台、OP、箱子和 Dialog 均不能修改词表及 op-strict
+  fixed: false
+  enabled: true
+  action: replace
+  replacement: "***"
+  # true = OP/管理员也不能发违禁词（忽略 goodchat.bypass.filter）
+  # false = OP 可以随便发
+  # 注意: enabled: false 时整个违禁词系统停用（不拦截、不计数、不处置，命令也只能查看状态）
+  op-strict: true
+  words:
+    - "违禁示例"
+  # 违规累计处置：窗口内达到 threshold 次就执行一次 command（控制台身份）
+  # 占位: %player% %uuid% %count% %word% %server%
+  violations:
+    enabled: true
+    threshold: 3
+    # 统计窗口（秒），0 = 只按次数累计不清零
+    window-seconds: 600
+    # 例: ban %player% 多次发送违禁词 / kick %player% 请勿刷违禁词 / tempban %player% 10m 违禁词
+    command: "ban %player% 多次发送违禁词"
+    execute-on-server: true
+    reset-on-punish: true
+    # 未达阈值时提示 第几次/共几次
+    notify: true
+
+# 反刷屏
+anti-spam:
+  enabled: true
+  min-interval-ms: 800
+  max-repeat: 3
+  similar-block: true
+  interval:
+    enabled: true
+    min-ms: 800
+  repeat:
+    enabled: true
+    max-count: 3
+  violations:
+    enabled: true
+    window-seconds: 60
+    threshold: 5
+    notify: true
+    command: "mute %player% 5m 刷屏"
+    execute-on-server: true
+
+# 聊天记录
+history:
+  enabled: true
+  keep: 200
+  per-channel: 100
+
+# 私聊
+private-message:
+  enabled: true
+  # 目标不在本服时转发到跨服桥（需 cross-server 开启）
+  cross-server: true
+  format: "<gray>[私聊] <white>%from% <gray>→ <white>%to%<gray>: <white>%message%"
+  spy-format: "<dark_gray>[间谍] <gray>%from% → %to%: %message%"
+
+# 举报：不写死任何插件名；默认走本插件命令，可改成外部命令模板
+report:
+  enabled: true
+  # 数据库举报最近保留条数（/gchat report list）。服务器 reports.jsonl 另保留本地记录。
+  keep: 200
+  # 执行的命令（相对执行者）。例: "gb report %target% %reason%" 或 "gchat reportlocal %target% %reason%"
+  command: "gchat reportlocal %target% %reason%"
+  # 无目标时
+  command-no-target: "gchat reportlocal %reason%"
+
+mention:
+  enabled: true
+  targets:
+    # all / friends / same-channel / permission / list / none
+    mode: all
+    permission: goodchat.mention.target
+    allow: []
+    deny: []
+  sound: ENTITY_EXPERIENCE_ORB_PICKUP
+  highlight: "<yellow><bold>@%name%</bold></yellow>"
+  # 被 @ 时的提醒方式：chat(默认，保持原行为) | title | subtitle | actionbar | chat_title | all ...
+  # 玩家可在界面里单独改（存 display-prefs.yml）；想让 @ 默认走屏幕标题就改成 chat_title
+  display: chat
+  title-format: "<yellow>%player% 提到了你"
+  subtitle-format: "<gray>在聊天中 @ 了你"
+
+item-show:
+  enabled: true
+  token: "[i]"
+  format: "<aqua>[%item%]</aqua>"
+  # <show>hand</show>、<show>#1</show>、<show>minecraft:tnt</show>
+  show-tags: true
+  max-show-tags: 3
+
+# /gquick <短语ID> [目标玩家]。route: chat/channel/pm/shout/broadcast/mail。
+# channel/shout/broadcast 使用 destination；pm/mail 使用命令中的目标玩家。
+# 所有发送仍走原有权限与审核；broadcast 和 mail 仅管理员可用。
+quick-send:
+  enabled: true
+  phrases:
+    welcome:
+      route: chat
+      text: "欢迎大家！"
+    trade:
+      route: channel
+      destination: trade
+      text: "欢迎来交易频道交流。"
+
+# 表情/快捷短语（聊天中替换）
+emotes:
+  enabled: true
+  map:
+    ":wave:": "<yellow>挥手</yellow>"
+    ":smile:": "<green>:)</green>"
+    ":heart:": "<red>❤</red>"
+    ":gg:": "<aqua>GG</aqua>"
+
+# 昵称
+nickname:
+  enabled: true
+  max-length: 24
+  allow-minimessage: true
+  permission: goodchat.nick
+  # 场景默认值：nickname（昵称）或 original（原名称）。玩家可用 /gchat nickmode 覆盖。
+  contexts:
+    chat: nickname
+    mention: nickname
+    shout: nickname
+    private-message: nickname
+    join-leave: nickname
+    welcome: nickname
+    scheduled: nickname
+
+# 按配置顺序匹配，权限节点或玩家名单（原名/UUID）任一符合即可。
+chat-groups:
+  staff:
+    display: "<red>管理组"
+    permission: goodchat.group.staff
+    players: []
+  player:
+    display: "<gray>普通玩家组"
+    permission: ""
+    players: []
+
+# 可选频道条件，多个字段同时填写时必须全部满足；也适用于玩家创建的频道。
+# 密码和频道原有 permission 仍独立生效。
+channel-conditions: {}
+#  vip:
+#    group: player
+#    title: vip
+#    playtime-minutes: 60
+#    permission: goodchat.channel.vip
+
+titles:
+  overhead:
+    enabled: true
+    offset: 0.55
+  priority:
+    - equipped
+    - luckperms
+    - placeholderapi
+  # 同时佩戴头衔数量上限（前→后拼接进 %title%）
+  max-equipped: 3
+  luckperms-prefix: true
+  luckperms-suffix: true
+  papi-prefix: "%vault_prefix%"
+  papi-suffix: "%vault_suffix%"
+  builtins:
+    newbie:
+      display: "<gray>[萌新]</gray> "
+      hover: "<gray>新人头衔"
+      permission: ""
+    vip:
+      display: "<gold>[VIP]</gold> "
+      hover: "<gold>VIP 会员"
+      permission: goodchat.title.vip
+
+# 发言等级 → 自动解锁头衔（兼容旧配置）
+levels:
+  enabled: true
+  ranks:
+    - { id: talker, threshold: 100, title: newbie, display: "话痨 I" }
+    - { id: chatter, threshold: 500, title: vip, display: "话痨 II" }
+
+# 头衔自动获得规则（可与 levels 同时开）
+# type: first_join | join | chat_count | permission | group | playtime_minutes | level 等
+# level 用玩家当前经验等级判断 threshold；也可在 plugins/GoodChat/title-rules/*.yml 追加 rules 列表。
+# 文件夹内有 example.yml.disabled，改名为 .yml 后启用。文件夹规则会附加到 config/runtime 规则后。
+# group 规则在 permission 字段填写 chat-groups 下的组 ID。
+# fixed: true = 只能在 config.yml 改；false = 管理员可在界面/命令里增删（写入 runtime.yml）
+title-rules:
+  enabled: true
+  notify: true
+  fixed: false
+  rules:
+    - id: newbie-join
+      type: first_join
+      title: newbie
+      message: "<gray>欢迎！获得头衔 <white>萌新"
+    - id: chat-100
+      type: chat_count
+      threshold: 100
+      title: newbie
+      message: "<gray>发言达 100 条，头衔已解锁"
+    - id: vip-perm
+      type: permission
+      permission: goodchat.title.vip
+      title: vip
+      message: "<gold>VIP 头衔已自动装备资格就绪"
+    - id: play-60
+      type: playtime_minutes
+      threshold: 60
+      title: newbie
+      message: "<gray>游玩满 60 分钟，获得头衔"
+
+# 管理强看私密频道 / 聊天封禁
+moderation:
+  # 强看私密频道：必须控制台同意（/gchat spy approve <玩家>）
+  spy-requires-console: true
+  spy-seconds: 300
+  # 聊天封禁是否需要控制台同意
+  mute-chat-requires-console: false
+  # 频道踢出/封禁频道发言是否要控制台同意
+  channel-ban-requires-console: true
+
+# QQ 群服互联。official 仅接收开放平台实际推送的群事件（普通权限通常仅 @机器人，
+# 全量群消息需要平台单独授权）；不会通过官方 API 主动发送。onebot 可双向收发。
+# connection-key 同时作为 OneBot WebSocket 的 Bearer token，需在 OneBot 服务端配置相同值。
+qq-bridge:
+  enabled: false
+  connection-key: ""
+  priority: [onebot, official]
+  fallback: true
+  max-retries: 3
+  retry-seconds: 10
+  onebot:
+    # 连接方式: forward-ws（GoodChat 主动连 OneBot WS）/ reverse-ws（NapCatQQ/Lagrange/LLOneBot 反向连 GoodChat）
+    transport: forward-ws
+    # 发群前的二次处理：server 使用服务器聊天管线处理后的消息；onebot 再按下方词表处理。
+    outgoing-filter:
+      mode: server # server / onebot
+      action: block # block / replace；仅 mode=onebot 生效
+      replacement: "***"
+      words: []
+    websocket-url: "ws://127.0.0.1:3001"
+    # 可选 OneBot HTTP API 地址，WS 发送失败时自动兜底（如 http://127.0.0.1:3000）
+    http-api-url: ""
+    # 当 transport: reverse-ws 时监听的地址，供跨机/内网的 NapCatQQ / Lagrange / LLOneBot 连入
+    reverse-ws:
+      host: "127.0.0.1"
+      port: 3002
+      path: "/onebot/v11/ws"
+  official:
+    app-id: ""
+    app-secret: ""
+    sandbox: false
+    # 首次连接时，管理员必须在目标群 @官方机器人发送控制台显示的一次性配对码。
+    # 配对记录绑定群号、group_openid、频道及 token；修改映射后须重新配对。
+    pairing-timeout-seconds: 300
+  mappings: []
+  # - id: main
+  #   channel: global
+  #   onebot-group-id: "123456789"
+  #   official-group-openid: "QQ 开放平台提供的 group_openid"
+  #   api-token: "OneBot 验证后从控制台取得并手动填入"
+
+cross-server:
+  redis:
+    enabled: false
+    host: 127.0.0.1
+    port: 6379
+    password: ""
+    channel: goodchat:bridge
+  peers:
+    enabled: false
+    key: change-me
+    listen: true
+    port: 25772
+    list: []
+  # 收到别服 CMD 事件时，只允许这些命令前缀在控制台执行（安全白名单，防伪造桥消息）
+  command-allow:
+    - say
+    - broadcast
+    - title
+    - actionbar
+    - tell
+    - msg
+    - playsound
+    - eco
+
+cross-commands: {}
+
+ui:
+  prefer-dialog: true
+
+features:
+  mute-players: true
+  channels: true
+  megaphones: true
+  titles: true
+  filter: true
+  bridge: true
+  security-lock: true
+  private-message: true
+  history: true
+  emotes: true
+  nickname: true
+  levels: true
+  anti-spam: true
+  report: true
+  join-leave: true
+  economy: true
+  welcome: true
+  scheduled-messages: true
+
+security-lock:
+  unlock-seconds: 60
+  auto-generate: true
+  block-commands: true
+  auto-reenable: true
